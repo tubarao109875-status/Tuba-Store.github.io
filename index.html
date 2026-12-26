@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boombox IDs</title>
-<meta name="description" content="Lista simples de IDs de música para boombox do Roblox, com status de funcionamento.">
+<meta name="description" content="A simple list of Roblox boombox music IDs, with their working status.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-  /* Layout: coluna única centralizada, cartões em lista, duas abas no topo. */
+  /* Layout: centered single column, list cards, two tabs at the top. */
   :root {
     --bg: #f5f6f8;
     --surface: #ffffff;
@@ -96,7 +96,7 @@
     font-size: 13px;
   }
 
-  /* Formulário */
+  /* Form */
   .panel {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -145,7 +145,7 @@
   .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); padding: 10px 20px; font-size: 14px; }
   .btn.primary:hover { filter: brightness(1.08); }
 
-  /* Lista */
+  /* List */
   .section-title { margin: 28px 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
   .toolbar input { flex: 1 1 220px; }
@@ -226,12 +226,12 @@
 <div class="wrap">
   <header>
     <h1>Boombox IDs</h1>
-    <p>IDs de música para o boombox do Roblox, com status de funcionamento.</p>
+    <p>Roblox boombox music IDs, with their working status.</p>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="Seções">
+  <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="tab-upload" aria-controls="pane-upload" aria-selected="true">Upload</button>
-    <button class="tab" role="tab" id="tab-lib" aria-controls="pane-lib" aria-selected="false" tabindex="-1">Biblioteca</button>
+    <button class="tab" role="tab" id="tab-lib" aria-controls="pane-lib" aria-selected="false" tabindex="-1">Library</button>
   </div>
 
   <p class="notice" id="notice" hidden></p>
@@ -240,15 +240,15 @@
     <form class="panel" id="form" novalidate>
       <div class="fields">
         <div class="row-2">
-          <label for="f-name">Nome
-            <input id="f-name" type="text" maxlength="40" placeholder="Seu nome" autocomplete="nickname">
+          <label for="f-name">Name
+            <input id="f-name" type="text" maxlength="40" placeholder="Your name" autocomplete="nickname">
           </label>
-          <label for="f-id">ID da música
+          <label for="f-id">Music ID
             <input id="f-id" class="mono" type="text" inputmode="numeric" maxlength="20" placeholder="103072508653269" autocomplete="off">
           </label>
         </div>
         <fieldset>
-          <legend>Opcional</legend>
+          <legend>Optional</legend>
           <div class="row-3">
             <label for="f-pitch">Pitch
               <input id="f-pitch" class="mono" type="number" step="0.1" min="0" max="20" value="1.0">
@@ -262,21 +262,21 @@
           </div>
         </fieldset>
         <div class="form-foot">
-          <button class="btn primary" type="submit" id="submit">Enviar</button>
+          <button class="btn primary" type="submit" id="submit">Submit</button>
           <p class="error" id="error" role="alert"></p>
         </div>
       </div>
     </form>
 
-    <h2 class="section-title">Enviados recentemente</h2>
+    <h2 class="section-title">Recently submitted</h2>
     <ul class="list" id="list-recent"></ul>
   </section>
 
   <section id="pane-lib" role="tabpanel" aria-labelledby="tab-lib" hidden>
     <div class="toolbar">
-      <input id="q" type="search" placeholder="Buscar por nome ou ID" aria-label="Buscar por nome ou ID">
-      <div class="chips" role="group" aria-label="Filtrar por status">
-        <button class="chip" data-filter="all" aria-pressed="true">Todos</button>
+      <input id="q" type="search" placeholder="Search by name or ID" aria-label="Search by name or ID">
+      <div class="chips" role="group" aria-label="Filter by status">
+        <button class="chip" data-filter="all" aria-pressed="true">All</button>
         <button class="chip" data-filter="working" aria-pressed="false">Working</button>
         <button class="chip" data-filter="broken" aria-pressed="false">Not working</button>
       </div>
@@ -284,6 +284,12 @@
     <ul class="list" id="list-all"></ul>
   </section>
 </div>
+
+  <footer style="margin-top: 32px; text-align: center; color: var(--muted); font-size: 12px;">
+    All rights belong to tubarao109875.
+  </footer>
+
+
 
 <script>
 const FIREBASE_URL = "https://tuba-store-default-rtdb.firebaseio.com/";
@@ -298,7 +304,7 @@ let items = [];
 let filter = "all";
 let query = "";
 
-/* ---------- Utilidades ---------- */
+/* ---------- Utilities ---------- */
 const $ = (id) => document.getElementById(id);
 
 function el(tag, props, ...children) {
@@ -322,10 +328,10 @@ function assetLink(id) { return ASSET_URL + id; }
 
 function timeAgo(ts) {
   const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
-  if (s < 60) return "agora";
-  if (s < 3600) return Math.floor(s / 60) + " min";
-  if (s < 86400) return Math.floor(s / 3600) + " h";
-  return Math.floor(s / 86400) + " d";
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " hr ago";
+  return Math.floor(s / 86400) + " days ago";
 }
 
 async function copyText(text) {
@@ -346,7 +352,7 @@ async function copyText(text) {
   }
 }
 
-/* ---------- Armazenamento ---------- */
+/* ---------- Storage ---------- */
 function cleanItem(key, v) {
   if (!v || typeof v !== "object") return null;
   const id = String(v.id || "");
@@ -355,7 +361,7 @@ function cleanItem(key, v) {
   return {
     key,
     id,
-    name: String(v.name || "Anônimo").slice(0, 40),
+    name: String(v.name || "Anonymous").slice(0, 40),
     pitch: Number.isFinite(pitch) ? pitch : 1,
     start: String(v.start || "0:00").slice(0, 6),
     end: String(v.end || "0:00").slice(0, 6),
@@ -412,13 +418,13 @@ async function persistStatus(item, status) {
   }
 }
 
-/* ---------- Renderização ---------- */
+/* ---------- Rendering ---------- */
 function buildCard(item) {
-  const copyBtn = el("button", { class: "btn", type: "button", text: "Copiar", "aria-label": "Copiar ID " + item.id });
+  const copyBtn = el("button", { class: "btn", type: "button", text: "Copy", "aria-label": "Copy ID " + item.id });
   copyBtn.addEventListener("click", async () => {
     const ok = await copyText(item.id);
-    copyBtn.textContent = ok ? "Copiado!" : "Falhou";
-    setTimeout(() => { copyBtn.textContent = "Copiar"; }, 1200);
+    copyBtn.textContent = ok ? "Copied!" : "Failed";
+    setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
   });
 
   const linkBtn = el("a", {
@@ -446,7 +452,7 @@ function buildCard(item) {
 
   const main = el("div", { class: "card-main" },
     el("div", { class: "line" },
-      el("span", { class: "k", text: "Nome" }),
+      el("span", { class: "k", text: "Name" }),
       el("span", { class: "name", text: item.name }),
       el("span", { class: "when", text: timeAgo(item.createdAt) })
     ),
@@ -475,7 +481,7 @@ function fillList(container, list, emptyText) {
 }
 
 function render() {
-  fillList($("list-recent"), items.slice(0, 6), "Nenhum ID enviado ainda. Use o formulário acima.");
+  fillList($("list-recent"), items.slice(0, 6), "No IDs submitted yet. Use the form above.");
 
   const q = query.trim().toLowerCase();
   const filtered = items.filter((it) => {
@@ -483,10 +489,10 @@ function render() {
     if (!q) return true;
     return it.id.includes(q) || it.name.toLowerCase().includes(q);
   });
-  fillList($("list-all"), filtered, items.length ? "Nada encontrado com esse filtro." : "Ainda não há IDs na biblioteca.");
+  fillList($("list-all"), filtered, items.length ? "No results found for this filter." : "There are no IDs in the library yet.");
 }
 
-/* ---------- Ações ---------- */
+/* ---------- Actions ---------- */
 async function setStatus(item, status) {
   if (item.status === status) return;
   const previous = item.status;
@@ -497,7 +503,7 @@ async function setStatus(item, status) {
   } catch (e) {
     item.status = previous;
     render();
-    showNotice("Não foi possível salvar a mudança de status. Tente de novo.");
+    showNotice("Could not save the status change. Please try again.");
   }
 }
 
@@ -529,13 +535,13 @@ $("form").addEventListener("submit", async (ev) => {
   const start = parseTime($("f-start").value);
   const end = parseTime($("f-end").value);
 
-  if (!name) { err.textContent = "Escreva seu nome."; $("f-name").focus(); return; }
-  if (!/^\d{1,20}$/.test(id)) { err.textContent = "O ID deve ter só números."; $("f-id").focus(); return; }
-  if (!Number.isFinite(pitch) || pitch < 0 || pitch > 20) { err.textContent = "Pitch deve ficar entre 0 e 20."; $("f-pitch").focus(); return; }
-  if (start === null) { err.textContent = "Start deve ser como 0:30 ou em segundos."; $("f-start").focus(); return; }
-  if (end === null) { err.textContent = "End deve ser como 1:45 ou em segundos."; $("f-end").focus(); return; }
+  if (!name) { err.textContent = "Please enter your name."; $("f-name").focus(); return; }
+  if (!/^\d{1,20}$/.test(id)) { err.textContent = "The ID must contain numbers only."; $("f-id").focus(); return; }
+  if (!Number.isFinite(pitch) || pitch < 0 || pitch > 20) { err.textContent = "Pitch must be between 0 and 20."; $("f-pitch").focus(); return; }
+  if (start === null) { err.textContent = "Start must be in a format like 0:30 or in seconds."; $("f-start").focus(); return; }
+  if (end === null) { err.textContent = "End must be in a format like 1:45 or in seconds."; $("f-end").focus(); return; }
   if (items.some((it) => it.id === id)) {
-    err.textContent = "Esse ID já está na lista.";
+    err.textContent = "This ID is already in the list.";
     $("f-id").focus();
     return;
   }
@@ -557,13 +563,13 @@ $("form").addEventListener("submit", async (ev) => {
     render();
     $("f-id").focus();
   } catch (e) {
-    err.textContent = "Não foi possível enviar. Verifique a conexão e tente de novo.";
+    err.textContent = "Could not submit. Check your connection and try again.";
   } finally {
     btn.disabled = false;
   }
 });
 
-/* ---------- Abas e filtros ---------- */
+/* ---------- Tabs and filters ---------- */
 function selectTab(which) {
   const isUpload = which === "upload";
   $("tab-upload").setAttribute("aria-selected", String(isUpload));
@@ -594,19 +600,19 @@ for (const chip of document.querySelectorAll(".chip")) {
   });
 }
 
-/* ---------- Início ---------- */
+/* ---------- Initialization ---------- */
 async function refresh() {
   try {
     items = await loadItems();
     render();
   } catch (e) {
-    showNotice("Não foi possível carregar a lista compartilhada. Verifique a configuração do Firebase.");
+    showNotice("Could not load the shared list.");
   }
 }
 
 $("f-name").value = safeGet(NAME_KEY) || "";
 if (!shared) {
-  showNotice("Modo local: os IDs ficam salvos só neste navegador. Para compartilhar com amigos, configure o Firebase (veja o README).");
+  showNotice("Local mode: IDs are saved only in this browser. To share with friends, configure Firebase (see the README).");
 }
 refresh();
 if (shared) {
