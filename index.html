@@ -58,6 +58,54 @@
     margin: 0 auto;
     padding: 32px 16px 64px;
   }
+  /* Logos: coluna no canto esquerdo em telas largas; em telas estreitas ficam em linha acima do título. */
+  .brand-identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 22px;
+    max-width: 300px;
+  }
+  .brand-identity .brand-wordmark {
+    display: block;
+    width: min(48%, 150px);
+    height: auto;
+    object-fit: contain;
+  }
+  .brand-identity .brand-avatar {
+    display: block;
+    width: min(48%, 120px);
+    height: auto;
+    object-fit: contain;
+  }
+  @media (min-width: 1100px) {
+    .brand-identity {
+      position: absolute;
+      top: 14px;
+      left: 32px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 40px;
+      margin: 0;
+      max-width: none;
+    }
+    .brand-identity .brand-wordmark { width: 150px; }
+    .brand-identity .brand-avatar { width: 120px; margin-left: 14px; }
+  }
+  header .title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header .game-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  header .game-link:hover { text-decoration: underline; }
+
   header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
   header p { margin: 4px 0 0; color: var(--muted); }
 
@@ -224,8 +272,19 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="brand-identity" aria-label="TUBA ON TOP">
+    <img class="brand-wordmark" src="TUBA%20ON%20TOP%20logo.png" alt="TUBA ON TOP logo">
+    <img class="brand-avatar" src="TUBA.png" alt="TUBA Roblox avatar">
+  </div>
+
   <header>
-    <h1>Boombox IDs</h1>
+    <div class="title-row">
+      <h1>Boombox IDs</h1>
+      <a class="game-link"
+         href="https://www.roblox.com/games/169650/Free-Boombox-Radio"
+         target="_blank"
+         rel="noopener noreferrer">Free Boombox Radio ↗</a>
+    </div>
     <p>Roblox boombox music IDs, with their working status.</p>
   </header>
 
@@ -613,11 +672,17 @@ async function refresh() {
 // Restore the saved username and keep it updated automatically.
 $("f-name").value = safeGet(NAME_KEY) || "";
 $("f-name").addEventListener("input", () => {
-  safeSet(NAME_KEY, $("f-name").value);
+  const name = $("f-name").value.trim();
+  if (name) safeSet(NAME_KEY, name);
 });
 $("f-name").addEventListener("blur", () => {
   const name = $("f-name").value.trim();
-  if (name) safeSet(NAME_KEY, name);
+  if (name) {
+    $("f-name").value = name;
+    safeSet(NAME_KEY, name);
+  } else {
+    $("f-name").value = safeGet(NAME_KEY) || "";
+  }
 });
 if (!shared) {
   showNotice("Local mode: IDs are saved only in this browser. To share with friends, configure Firebase (see the README).");
