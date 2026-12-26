@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boombox IDs</title>
+<meta name="description" content="Lista simples de IDs de música para boombox do Roblox, com status de funcionamento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  /* Layout: coluna única centralizada, cartões em lista, duas abas no topo. */
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #eef0f4;
+    --line: #dfe2e8;
+    --fg: #14171f;
+    --muted: #626b7c;
+    --accent: #4f5bd5;
+    --accent-fg: #ffffff;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1116;
+      --surface: #171a22;
+      --surface-2: #1f232d;
+      --line: #2a2f3b;
+      --fg: #e7e9ee;
+      --muted: #9097a7;
+      --accent: #7c88ff;
+      --accent-fg: #0f1116;
+      --ok: #4ade80;
+      --ok-bg: #14301f;
+      --bad: #f87171;
+      --bad-bg: #3a1a1a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.5 var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+  }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin: 24px 0 20px;
+    padding: 4px;
+    background: var(--surface-2);
+    border-radius: 10px;
+  }
+  .tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .tab:focus-visible, .btn:focus-visible, .chip:focus-visible, input:focus-visible, .state:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .notice {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Formulário */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .fields { display: grid; gap: 14px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; }
+  input {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  input.mono { font-family: var(--mono); }
+  input::placeholder { color: var(--muted); opacity: .7; }
+  fieldset { border: 1px dashed var(--line); border-radius: 10px; padding: 14px; margin: 0; min-width: 0; }
+  legend { padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .form-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .error { color: var(--bad); font-size: 13px; min-height: 1.2em; margin: 0; }
+
+  .btn {
+    appearance: none;
+    font: inherit;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); padding: 10px 20px; font-size: 14px; }
+  .btn.primary:hover { filter: brightness(1.08); }
+
+  /* Lista */
+  .section-title { margin: 28px 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .toolbar input { flex: 1 1 220px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    appearance: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+  .list { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+  .empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+
+  .card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-main { padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+  .line { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .k { flex: 0 0 52px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .name { font-weight: 600; overflow-wrap: anywhere; }
+  .when { color: var(--muted); font-size: 12px; margin-left: auto; white-space: nowrap; }
+  .id { font-family: var(--mono); font-size: 15px; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
+  .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opt { font-size: 12px; background: var(--surface-2); border-radius: 6px; padding: 3px 9px; color: var(--muted); }
+  .opt b { color: var(--fg); font-family: var(--mono); font-weight: 500; margin-left: 4px; }
+
+  .status { display: grid; grid-template-rows: 1fr 1fr; border-left: 1px solid var(--line); min-width: 128px; }
+  .state {
+    appearance: none;
+    font: inherit;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .state + .state { border-top: 1px solid var(--line); }
+  .state .mark { font-size: 16px; width: 20px; text-align: center; filter: grayscale(1); opacity: .55; }
+  .state:hover { background: var(--surface-2); }
+  .state.on-ok { background: var(--ok-bg); color: var(--ok); }
+  .state.on-bad { background: var(--bad-bg); color: var(--bad); }
+  .state.on-ok .mark, .state.on-bad .mark { filter: none; opacity: 1; }
+
+  @media (max-width: 520px) {
+    .row-2 { grid-template-columns: 1fr; }
+    .card { grid-template-columns: 1fr; }
+    .status { grid-template-rows: none; grid-template-columns: 1fr 1fr; border-left: 0; border-top: 1px solid var(--line); }
+    .state + .state { border-top: 0; border-left: 1px solid var(--line); }
+    .line.id-line { flex-wrap: wrap; }
+    .actions { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn, .chip, .state, .tab { transition: background-color .12s, color .12s, filter .12s; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Boombox IDs</h1>
+    <p>IDs de música para o boombox do Roblox, com status de funcionamento.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" id="tab-upload" aria-controls="pane-upload" aria-selected="true">Upload</button>
+    <button class="tab" role="tab" id="tab-lib" aria-controls="pane-lib" aria-selected="false" tabindex="-1">Biblioteca</button>
+  </div>
+
+  <p class="notice" id="notice" hidden></p>
+
+  <section id="pane-upload" role="tabpanel" aria-labelledby="tab-upload">
+    <form class="panel" id="form" novalidate>
+      <div class="fields">
+        <div class="row-2">
+          <label for="f-name">Nome
+            <input id="f-name" type="text" maxlength="40" placeholder="Seu nome" autocomplete="nickname">
+          </label>
+          <label for="f-id">ID da música
+            <input id="f-id" class="mono" type="text" inputmode="numeric" maxlength="20" placeholder="103072508653269" autocomplete="off">
+          </label>
+        </div>
+        <fieldset>
+          <legend>Opcional</legend>
+          <div class="row-3">
+            <label for="f-pitch">Pitch
+              <input id="f-pitch" class="mono" type="number" step="0.1" min="0" max="20" value="1.0">
+            </label>
+            <label for="f-start">Start
+              <input id="f-start" class="mono" type="text" inputmode="numeric" maxlength="6" value="0:00" placeholder="0:00">
+            </label>
+            <label for="f-end">End
+              <input id="f-end" class="mono" type="text" inputmode="numeric" maxlength="6" value="0:00" placeholder="0:00">
+            </label>
+          </div>
+        </fieldset>
+        <div class="form-foot">
+          <button class="btn primary" type="submit" id="submit">Enviar</button>
+          <p class="error" id="error" role="alert"></p>
+        </div>
+      </div>
+    </form>
+
+    <h2 class="section-title">Enviados recentemente</h2>
+    <ul class="list" id="list-recent"></ul>
+  </section>
+
+  <section id="pane-lib" role="tabpanel" aria-labelledby="tab-lib" hidden>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Buscar por nome ou ID" aria-label="Buscar por nome ou ID">
+      <div class="chips" role="group" aria-label="Filtrar por status">
+        <button class="chip" data-filter="all" aria-pressed="true">Todos</button>
+        <button class="chip" data-filter="working" aria-pressed="false">Working</button>
+        <button class="chip" data-filter="broken" aria-pressed="false">Not working</button>
+      </div>
+    </div>
+    <ul class="list" id="list-all"></ul>
+  </section>
+</div>
+
+<script>
+/* ---------- Configuração ----------
+   Deixe vazio para guardar os IDs só neste navegador.
+   Para compartilhar entre amigos, cole aqui a URL do seu Firebase Realtime Database
+   (veja o README.md). Exemplo: "https://meu-projeto-default-rtdb.firebaseio.com" */
+const FIREBASE_URL = "";
+
+const ASSET_URL = "https://create.roblox.com/store/asset/";
+const LOCAL_KEY = "boombox.items.v1";
+const NAME_KEY = "boombox.name";
+const POLL_MS = 15000;
+
+const shared = FIREBASE_URL.trim().replace(/\/+$/, "");
+let items = [];
+let filter = "all";
+let query = "";
+
+/* ---------- Utilidades ---------- */
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") node.className = v;
+      else if (k === "text") node.textContent = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+  }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
+
+function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function safeSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+
+function assetLink(id) { return ASSET_URL + id; }
+
+function timeAgo(ts) {
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return "agora";
+  if (s < 3600) return Math.floor(s / 60) + " min";
+  if (s < 86400) return Math.floor(s / 3600) + " h";
+  return Math.floor(s / 86400) + " d";
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) {}
+    ta.remove();
+    return ok;
+  }
+}
+
+/* ---------- Armazenamento ---------- */
+function cleanItem(key, v) {
+  if (!v || typeof v !== "object") return null;
+  const id = String(v.id || "");
+  if (!/^\d{1,20}$/.test(id)) return null;
+  const pitch = Number(v.pitch);
+  return {
+    key,
+    id,
+    name: String(v.name || "Anônimo").slice(0, 40),
+    pitch: Number.isFinite(pitch) ? pitch : 1,
+    start: String(v.start || "0:00").slice(0, 6),
+    end: String(v.end || "0:00").slice(0, 6),
+    status: v.status === "broken" ? "broken" : "working",
+    createdAt: Number(v.createdAt) || 0
+  };
+}
+
+function sortItems(list) {
+  return list.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+async function loadItems() {
+  if (shared) {
+    const res = await fetch(shared + "/boomboxes.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = (await res.json()) || {};
+    return sortItems(Object.entries(data).map(([k, v]) => cleanItem(k, v)).filter(Boolean));
+  }
+  let data = [];
+  try { data = JSON.parse(safeGet(LOCAL_KEY) || "[]"); } catch (e) {}
+  return sortItems(data.map((v) => cleanItem(v && v.key, v)).filter(Boolean));
+}
+
+function saveLocal() {
+  safeSet(LOCAL_KEY, JSON.stringify(items));
+}
+
+async function addItem(data) {
+  if (shared) {
+    const res = await fetch(shared + "/boomboxes.json", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const out = await res.json();
+    return { ...data, key: out.name };
+  }
+  const item = { ...data, key: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+  items.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function persistStatus(item, status) {
+  if (shared) {
+    const res = await fetch(shared + "/boomboxes/" + encodeURIComponent(item.key) + ".json", {
+      method: "PATCH",
+      body: JSON.stringify({ status })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+  } else {
+    saveLocal();
+  }
+}
+
+/* ---------- Renderização ---------- */
+function buildCard(item) {
+  const copyBtn = el("button", { class: "btn", type: "button", text: "Copiar", "aria-label": "Copiar ID " + item.id });
+  copyBtn.addEventListener("click", async () => {
+    const ok = await copyText(item.id);
+    copyBtn.textContent = ok ? "Copiado!" : "Falhou";
+    setTimeout(() => { copyBtn.textContent = "Copiar"; }, 1200);
+  });
+
+  const linkBtn = el("a", {
+    class: "btn",
+    href: assetLink(item.id),
+    target: "_blank",
+    rel: "noopener noreferrer",
+    text: "Link"
+  });
+
+  const okBtn = el("button", {
+    class: "state" + (item.status === "working" ? " on-ok" : ""),
+    type: "button",
+    "aria-pressed": String(item.status === "working")
+  }, el("span", { class: "mark", text: "✔️", "aria-hidden": "true" }), "Working");
+
+  const badBtn = el("button", {
+    class: "state" + (item.status === "broken" ? " on-bad" : ""),
+    type: "button",
+    "aria-pressed": String(item.status === "broken")
+  }, el("span", { class: "mark", text: "❌", "aria-hidden": "true" }), "Not working");
+
+  okBtn.addEventListener("click", () => setStatus(item, "working"));
+  badBtn.addEventListener("click", () => setStatus(item, "broken"));
+
+  const main = el("div", { class: "card-main" },
+    el("div", { class: "line" },
+      el("span", { class: "k", text: "Nome" }),
+      el("span", { class: "name", text: item.name }),
+      el("span", { class: "when", text: timeAgo(item.createdAt) })
+    ),
+    el("div", { class: "line id-line" },
+      el("span", { class: "k", text: "ID" }),
+      el("span", { class: "id", text: item.id }),
+      el("div", { class: "actions" }, copyBtn, linkBtn)
+    ),
+    el("div", { class: "opts" },
+      el("span", { class: "opt" }, "Pitch", el("b", { text: item.pitch.toFixed(1) })),
+      el("span", { class: "opt" }, "Start", el("b", { text: item.start })),
+      el("span", { class: "opt" }, "End", el("b", { text: item.end }))
+    )
+  );
+
+  return el("li", { class: "card" }, main, el("div", { class: "status" }, okBtn, badBtn));
+}
+
+function fillList(container, list, emptyText) {
+  container.replaceChildren();
+  if (!list.length) {
+    container.append(el("li", { class: "empty", text: emptyText }));
+    return;
+  }
+  for (const item of list) container.append(buildCard(item));
+}
+
+function render() {
+  fillList($("list-recent"), items.slice(0, 6), "Nenhum ID enviado ainda. Use o formulário acima.");
+
+  const q = query.trim().toLowerCase();
+  const filtered = items.filter((it) => {
+    if (filter !== "all" && it.status !== filter) return false;
+    if (!q) return true;
+    return it.id.includes(q) || it.name.toLowerCase().includes(q);
+  });
+  fillList($("list-all"), filtered, items.length ? "Nada encontrado com esse filtro." : "Ainda não há IDs na biblioteca.");
+}
+
+/* ---------- Ações ---------- */
+async function setStatus(item, status) {
+  if (item.status === status) return;
+  const previous = item.status;
+  item.status = status;
+  render();
+  try {
+    await persistStatus(item, status);
+  } catch (e) {
+    item.status = previous;
+    render();
+    showNotice("Não foi possível salvar a mudança de status. Tente de novo.");
+  }
+}
+
+function showNotice(text) {
+  const n = $("notice");
+  n.textContent = text;
+  n.hidden = false;
+}
+
+function parseTime(value) {
+  const v = value.trim();
+  if (v === "") return "0:00";
+  if (/^\d{1,3}:[0-5]\d$/.test(v)) return v;
+  if (/^\d{1,5}$/.test(v)) {
+    const total = Number(v);
+    return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
+  }
+  return null;
+}
+
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = $("error");
+  err.textContent = "";
+
+  const name = $("f-name").value.trim();
+  const id = $("f-id").value.trim();
+  const pitch = Number($("f-pitch").value === "" ? 1 : $("f-pitch").value);
+  const start = parseTime($("f-start").value);
+  const end = parseTime($("f-end").value);
+
+  if (!name) { err.textContent = "Escreva seu nome."; $("f-name").focus(); return; }
+  if (!/^\d{1,20}$/.test(id)) { err.textContent = "O ID deve ter só números."; $("f-id").focus(); return; }
+  if (!Number.isFinite(pitch) || pitch < 0 || pitch > 20) { err.textContent = "Pitch deve ficar entre 0 e 20."; $("f-pitch").focus(); return; }
+  if (start === null) { err.textContent = "Start deve ser como 0:30 ou em segundos."; $("f-start").focus(); return; }
+  if (end === null) { err.textContent = "End deve ser como 1:45 ou em segundos."; $("f-end").focus(); return; }
+  if (items.some((it) => it.id === id)) {
+    err.textContent = "Esse ID já está na lista.";
+    $("f-id").focus();
+    return;
+  }
+
+  const btn = $("submit");
+  btn.disabled = true;
+  try {
+    const saved = await addItem({
+      name, id, pitch, start, end,
+      status: "working",
+      createdAt: Date.now()
+    });
+    if (shared) items.unshift(saved);
+    safeSet(NAME_KEY, name);
+    $("f-id").value = "";
+    $("f-pitch").value = "1.0";
+    $("f-start").value = "0:00";
+    $("f-end").value = "0:00";
+    render();
+    $("f-id").focus();
+  } catch (e) {
+    err.textContent = "Não foi possível enviar. Verifique a conexão e tente de novo.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ---------- Abas e filtros ---------- */
+function selectTab(which) {
+  const isUpload = which === "upload";
+  $("tab-upload").setAttribute("aria-selected", String(isUpload));
+  $("tab-upload").tabIndex = isUpload ? 0 : -1;
+  $("tab-lib").setAttribute("aria-selected", String(!isUpload));
+  $("tab-lib").tabIndex = isUpload ? -1 : 0;
+  $("pane-upload").hidden = !isUpload;
+  $("pane-lib").hidden = isUpload;
+}
+$("tab-upload").addEventListener("click", () => selectTab("upload"));
+$("tab-lib").addEventListener("click", () => selectTab("lib"));
+for (const id of ["tab-upload", "tab-lib"]) {
+  $(id).addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+      const next = id === "tab-upload" ? "lib" : "upload";
+      selectTab(next);
+      $(next === "upload" ? "tab-upload" : "tab-lib").focus();
+    }
+  });
+}
+
+$("q").addEventListener("input", (ev) => { query = ev.target.value; render(); });
+for (const chip of document.querySelectorAll(".chip")) {
+  chip.addEventListener("click", () => {
+    filter = chip.dataset.filter;
+    for (const c of document.querySelectorAll(".chip")) c.setAttribute("aria-pressed", String(c === chip));
+    render();
+  });
+}
+
+/* ---------- Início ---------- */
+async function refresh() {
+  try {
+    items = await loadItems();
+    render();
+  } catch (e) {
+    showNotice("Não foi possível carregar a lista compartilhada. Verifique a configuração do Firebase.");
+  }
+}
+
+$("f-name").value = safeGet(NAME_KEY) || "";
+if (!shared) {
+  showNotice("Modo local: os IDs ficam salvos só neste navegador. Para compartilhar com amigos, configure o Firebase (veja o README).");
+}
+refresh();
+if (shared) {
+  setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
+}
+</script>
+</body>
+</html>
