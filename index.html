@@ -129,7 +129,7 @@
     cursor: pointer;
   }
   .tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-  .tab:focus-visible, .btn:focus-visible, .chip:focus-visible, input:focus-visible, .state:focus-visible {
+  .tab:focus-visible, .btn:focus-visible, .chip:focus-visible, input:focus-visible, select:focus-visible, .state:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -155,7 +155,7 @@
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; }
-  input {
+  input, select {
     width: 100%;
     min-width: 0;
     font: inherit;
@@ -192,6 +192,21 @@
   .btn:hover { background: var(--surface-2); }
   .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); padding: 10px 20px; font-size: 14px; }
   .btn.primary:hover { filter: brightness(1.08); }
+
+  /* Song name, classes and duplicate check */
+  .hint { font-weight: 500; opacity: .8; }
+  .help { font-size: 12px; font-weight: 500; color: var(--muted); margin: 0; }
+  .help:empty { display: none; }
+  .help.warn { color: var(--bad); }
+  input.invalid { border-color: var(--bad); }
+  .fs-body { display: grid; gap: 10px; }
+  .classes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .custom-row { display: flex; gap: 8px; }
+  .custom-row input { flex: 1 1 auto; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .toolbar select { flex: 0 1 180px; width: auto; }
+  .song { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+  .tag { font-size: 12px; font-weight: 600; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 2px 10px; }
 
   /* List */
   .section-title { margin: 28px 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -304,8 +319,23 @@
           </label>
           <label for="f-id">Music ID
             <input id="f-id" class="mono" type="text" inputmode="numeric" maxlength="20" placeholder="103072508653269" autocomplete="off">
+            <span class="help" id="id-help" aria-live="polite"></span>
           </label>
         </div>
+        <label for="f-song">Song name <span class="hint">(optional)</span>
+          <input id="f-song" type="text" maxlength="80" placeholder="Song title" autocomplete="off">
+        </label>
+        <fieldset>
+          <legend>Class</legend>
+          <div class="fs-body">
+            <div class="classes" id="class-picker" role="group" aria-label="Sound class"></div>
+            <div class="custom-row">
+              <input id="f-custom" type="text" maxlength="20" placeholder="Add your own class" aria-label="Custom class">
+              <button class="btn" type="button" id="add-custom">Add</button>
+            </div>
+            <p class="help" id="class-help" aria-live="polite"></p>
+          </div>
+        </fieldset>
         <fieldset>
           <legend>Optional</legend>
           <div class="row-3">
@@ -333,12 +363,13 @@
 
   <section id="pane-lib" role="tabpanel" aria-labelledby="tab-lib" hidden>
     <div class="toolbar">
-      <input id="q" type="search" placeholder="Search by name or ID" aria-label="Search by name or ID">
+      <input id="q" type="search" placeholder="Search by song, name, ID or class" aria-label="Search by song, name, ID or class">
       <div class="chips" role="group" aria-label="Filter by status">
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
         <button class="chip" data-filter="working" aria-pressed="false">Working</button>
         <button class="chip" data-filter="broken" aria-pressed="false">Not working</button>
       </div>
+      <select id="class-filter" aria-label="Filter by class"><option value="">All classes</option></select>
     </div>
     <ul class="list" id="list-all"></ul>
   </section>
@@ -358,10 +389,20 @@ const LOCAL_KEY = "boombox.items.v1";
 const NAME_KEY = "boombox.name";
 const POLL_MS = 15000;
 
+// The main classes offered on every upload. Edit the names here to change them.
+const MAIN_CLASSES = ["Loud", "Nigga", "Calm music"];
+const MAX_CLASSES = 4;
+const CLASS_HELP = "Pick up to " + MAX_CLASSES + " classes, or add your own.";
+
 const shared = FIREBASE_URL.trim().replace(/\/+$/, "");
 let items = [];
 let filter = "all";
 let query = "";
+let classFilter = "";
+let selectedClasses = [];
+let sessionClasses = [];
+let submitting = false;
+let pickerSig = "";
 
 /* ---------- Utilities ---------- */
 const $ = (id) => document.getElementById(id);
@@ -411,6 +452,21 @@ async function copyText(text) {
   }
 }
 
+/* ---------- Classes ---------- */
+function cleanClass(s) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, 20); }
+function sameClass(a, b) { return a.toLowerCase() === b.toLowerCase(); }
+
+function cleanClassList(raw) {
+  const arr = Array.isArray(raw) ? raw : (raw && typeof raw === "object" ? Object.values(raw) : []);
+  const out = [];
+  for (const c of arr) {
+    const name = cleanClass(c);
+    if (name && !out.some((x) => sameClass(x, name))) out.push(name);
+    if (out.length >= MAX_CLASSES) break;
+  }
+  return out;
+}
+
 /* ---------- Storage ---------- */
 function cleanItem(key, v) {
   if (!v || typeof v !== "object") return null;
@@ -421,6 +477,8 @@ function cleanItem(key, v) {
     key,
     id,
     name: String(v.name || "Anonymous").slice(0, 40),
+    song: String(v.song || "").slice(0, 80),
+    classes: cleanClassList(v.classes),
     pitch: Number.isFinite(pitch) ? pitch : 1,
     start: String(v.start || "0:00").slice(0, 6),
     end: String(v.end || "0:00").slice(0, 6),
@@ -515,6 +573,10 @@ function buildCard(item) {
       el("span", { class: "name", text: item.name }),
       el("span", { class: "when", text: timeAgo(item.createdAt) })
     ),
+    item.song ? el("div", { class: "line" },
+      el("span", { class: "k", text: "Song" }),
+      el("span", { class: "song", text: item.song })
+    ) : null,
     el("div", { class: "line id-line" },
       el("span", { class: "k", text: "ID" }),
       el("span", { class: "id", text: item.id }),
@@ -523,7 +585,8 @@ function buildCard(item) {
     el("div", { class: "opts" },
       el("span", { class: "opt" }, "Pitch", el("b", { text: item.pitch.toFixed(1) })),
       el("span", { class: "opt" }, "Start", el("b", { text: item.start })),
-      el("span", { class: "opt" }, "End", el("b", { text: item.end }))
+      el("span", { class: "opt" }, "End", el("b", { text: item.end })),
+      ...item.classes.map((c) => el("span", { class: "tag", text: c }))
     )
   );
 
@@ -542,13 +605,157 @@ function fillList(container, list, emptyText) {
 function render() {
   fillList($("list-recent"), items.slice(0, 6), "No IDs submitted yet. Use the form above.");
 
+  renderClassFilter();
+  renderPicker();
+  updateIdHelp();
+
   const q = query.trim().toLowerCase();
   const filtered = items.filter((it) => {
     if (filter !== "all" && it.status !== filter) return false;
+    if (classFilter && !it.classes.some((c) => sameClass(c, classFilter))) return false;
     if (!q) return true;
-    return it.id.includes(q) || it.name.toLowerCase().includes(q);
+    return it.id.includes(q)
+      || it.name.toLowerCase().includes(q)
+      || it.song.toLowerCase().includes(q)
+      || it.classes.some((c) => c.toLowerCase().includes(q));
   });
   fillList($("list-all"), filtered, items.length ? "No results found for this filter." : "There are no IDs in the library yet.");
+}
+
+/* ---------- Duplicate check ---------- */
+function normId(id) { return String(id).replace(/^0+(?=\d)/, ""); }
+
+function findDuplicate(id) {
+  const n = normId(id);
+  return items.find((it) => normId(it.id) === n) || null;
+}
+
+function duplicateMessage(dup) {
+  return "This ID is already in the list (" + (dup.song ? dup.song + ", " : "") + "added by " + dup.name + ").";
+}
+
+// Runs while typing and after every refresh: warns and blocks the button when the ID already exists.
+function updateIdHelp() {
+  const input = $("f-id");
+  const help = $("id-help");
+  const v = input.value.trim();
+  const dup = /^\d{1,20}$/.test(v) ? findDuplicate(v) : null;
+  help.textContent = dup ? duplicateMessage(dup) : "";
+  help.className = dup ? "help warn" : "help";
+  input.classList.toggle("invalid", !!dup);
+  $("submit").disabled = submitting || !!dup;
+}
+
+/* ---------- Class picker and filter ---------- */
+function classCounts() {
+  const counts = new Map();
+  for (const it of items) {
+    for (const c of it.classes) {
+      const k = c.toLowerCase();
+      const cur = counts.get(k);
+      if (cur) cur.n++; else counts.set(k, { name: c, n: 1 });
+    }
+  }
+  return counts;
+}
+
+// Custom classes other people already used, most used first.
+function extraClasses() {
+  return [...classCounts().values()]
+    .filter((x) => !MAIN_CLASSES.some((m) => sameClass(m, x.name)))
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
+    .map((x) => x.name);
+}
+
+function canonicalClass(name) {
+  const all = [...MAIN_CLASSES, ...extraClasses(), ...sessionClasses];
+  return all.find((c) => sameClass(c, name)) || name;
+}
+
+function pickerOptions() {
+  const out = [];
+  for (const c of [...MAIN_CLASSES, ...extraClasses().slice(0, 8), ...sessionClasses, ...selectedClasses]) {
+    if (!out.some((x) => sameClass(x, c))) out.push(c);
+  }
+  return out;
+}
+
+function setClassHelp(text, warn) {
+  const help = $("class-help");
+  help.textContent = text;
+  help.className = warn ? "help warn" : "help";
+}
+
+function toggleClass(name, btn) {
+  const i = selectedClasses.findIndex((c) => sameClass(c, name));
+  if (i >= 0) {
+    selectedClasses.splice(i, 1);
+    btn.setAttribute("aria-pressed", "false");
+    setClassHelp(CLASS_HELP);
+    return;
+  }
+  if (selectedClasses.length >= MAX_CLASSES) {
+    setClassHelp("You can pick up to " + MAX_CLASSES + " classes.", true);
+    return;
+  }
+  selectedClasses.push(name);
+  btn.setAttribute("aria-pressed", "true");
+  setClassHelp(CLASS_HELP);
+}
+
+// Rebuilds the chips only when the list of options changes, so a refresh never steals focus.
+function renderPicker(force) {
+  const options = pickerOptions();
+  const sig = options.join("\u0000");
+  if (!force && sig === pickerSig) return;
+  pickerSig = sig;
+  const box = $("class-picker");
+  box.replaceChildren();
+  for (const name of options) {
+    const btn = el("button", {
+      class: "chip",
+      type: "button",
+      text: name,
+      "aria-pressed": String(selectedClasses.some((c) => sameClass(c, name)))
+    });
+    btn.addEventListener("click", () => toggleClass(name, btn));
+    box.append(btn);
+  }
+}
+
+function addCustomClass() {
+  const input = $("f-custom");
+  const raw = cleanClass(input.value);
+  if (!raw) return;
+  const name = canonicalClass(raw);
+  if (!selectedClasses.some((c) => sameClass(c, name))) {
+    if (selectedClasses.length >= MAX_CLASSES) {
+      setClassHelp("You can pick up to " + MAX_CLASSES + " classes.", true);
+      return;
+    }
+    selectedClasses.push(name);
+  }
+  if (![...MAIN_CLASSES, ...extraClasses(), ...sessionClasses].some((c) => sameClass(c, name))) {
+    sessionClasses.push(name);
+  }
+  input.value = "";
+  setClassHelp(CLASS_HELP);
+  renderPicker(true);
+}
+
+function renderClassFilter() {
+  const sel = $("class-filter");
+  const known = [...MAIN_CLASSES, ...extraClasses()];
+  if (classFilter && !known.some((c) => sameClass(c, classFilter))) classFilter = "";
+  const sig = known.join("\u0000");
+  if (sel.dataset.sig !== sig) {
+    sel.dataset.sig = sig;
+    sel.replaceChildren(
+      el("option", { value: "", text: "All classes" }),
+      ...known.map((c) => el("option", { value: c, text: c }))
+    );
+  }
+  sel.value = classFilter;
 }
 
 /* ---------- Actions ---------- */
@@ -590,6 +797,7 @@ $("form").addEventListener("submit", async (ev) => {
 
   const name = $("f-name").value.trim();
   const id = $("f-id").value.trim();
+  const song = $("f-song").value.trim();
   const pitch = Number($("f-pitch").value === "" ? 1 : $("f-pitch").value);
   const start = parseTime($("f-start").value);
   const end = parseTime($("f-end").value);
@@ -599,32 +807,42 @@ $("form").addEventListener("submit", async (ev) => {
   if (!Number.isFinite(pitch) || pitch < 0 || pitch > 20) { err.textContent = "Pitch must be between 0 and 20."; $("f-pitch").focus(); return; }
   if (start === null) { err.textContent = "Start must be in a format like 0:30 or in seconds."; $("f-start").focus(); return; }
   if (end === null) { err.textContent = "End must be in a format like 1:45 or in seconds."; $("f-end").focus(); return; }
-  if (items.some((it) => it.id === id)) {
-    err.textContent = "This ID is already in the list.";
-    $("f-id").focus();
-    return;
-  }
-
-  const btn = $("submit");
-  btn.disabled = true;
+  submitting = true;
+  updateIdHelp();
   try {
+    // Read the list again right before saving, so an ID someone else added a moment ago is caught.
+    items = await loadItems();
+    const dup = findDuplicate(id);
+    if (dup) {
+      err.textContent = duplicateMessage(dup);
+      render();
+      $("f-id").focus();
+      return;
+    }
     const saved = await addItem({
-      name, id, pitch, start, end,
+      name, song, id, pitch, start, end,
+      classes: selectedClasses.slice(),
       status: "working",
       createdAt: Date.now()
     });
-    if (shared) items.unshift(saved);
+    if (shared) items.unshift(cleanItem(saved.key, saved) || saved);
     safeSet(NAME_KEY, name);
     $("f-id").value = "";
+    $("f-song").value = "";
     $("f-pitch").value = "1.0";
     $("f-start").value = "0:00";
     $("f-end").value = "0:00";
+    selectedClasses = [];
+    sessionClasses = [];
+    setClassHelp(CLASS_HELP);
     render();
+    renderPicker(true);
     $("f-id").focus();
   } catch (e) {
     err.textContent = "Could not submit. Check your connection and try again.";
   } finally {
-    btn.disabled = false;
+    submitting = false;
+    updateIdHelp();
   }
 });
 
@@ -651,10 +869,16 @@ for (const id of ["tab-upload", "tab-lib"]) {
 }
 
 $("q").addEventListener("input", (ev) => { query = ev.target.value; render(); });
-for (const chip of document.querySelectorAll(".chip")) {
+$("class-filter").addEventListener("change", (ev) => { classFilter = ev.target.value; render(); });
+$("f-id").addEventListener("input", updateIdHelp);
+$("add-custom").addEventListener("click", addCustomClass);
+$("f-custom").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") { ev.preventDefault(); addCustomClass(); }
+});
+for (const chip of document.querySelectorAll(".chips .chip")) {
   chip.addEventListener("click", () => {
     filter = chip.dataset.filter;
-    for (const c of document.querySelectorAll(".chip")) c.setAttribute("aria-pressed", String(c === chip));
+    for (const c of document.querySelectorAll(".chips .chip")) c.setAttribute("aria-pressed", String(c === chip));
     render();
   });
 }
@@ -670,6 +894,10 @@ async function refresh() {
 }
 
 // Restore the saved username and keep it updated automatically.
+renderPicker(true);
+setClassHelp(CLASS_HELP);
+updateIdHelp();
+
 $("f-name").value = safeGet(NAME_KEY) || "";
 $("f-name").addEventListener("input", () => {
   const name = $("f-name").value.trim();
