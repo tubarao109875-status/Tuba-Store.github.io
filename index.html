@@ -610,7 +610,15 @@ async function refresh() {
   }
 }
 
+// Restore the saved username and keep it updated automatically.
 $("f-name").value = safeGet(NAME_KEY) || "";
+$("f-name").addEventListener("input", () => {
+  safeSet(NAME_KEY, $("f-name").value);
+});
+$("f-name").addEventListener("blur", () => {
+  const name = $("f-name").value.trim();
+  if (name) safeSet(NAME_KEY, name);
+});
 if (!shared) {
   showNotice("Local mode: IDs are saved only in this browser. To share with friends, configure Firebase (see the README).");
 }
